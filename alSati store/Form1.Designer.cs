@@ -1,5 +1,4 @@
-﻿
-namespace alSati_store
+﻿namespace alSati_store
 {
     partial class MainForm
     {
@@ -9,6 +8,7 @@ namespace alSati_store
         {
             if (disposing && (components != null))
                 components.Dispose();
+
             base.Dispose(disposing);
         }
 
@@ -22,6 +22,10 @@ namespace alSati_store
             btnLibrary = new Button();
             btnWishlist = new Button();
             btnHome = new Button();
+
+            pnlBrand = new Panel();
+            lblBrandIcon = new Label();
+            lblBrandSubtitle = new Label();
             lblLogo = new Label();
 
             pnlMain = new Panel();
@@ -66,54 +70,10 @@ namespace alSati_store
             btnRecommendedLeft = new Button();
             btnRecommendedRight = new Button();
 
-            pnlRecommendedCard1 = new Panel();
-            pnlRecommendedCard2 = new Panel();
-            pnlRecommendedCard3 = new Panel();
-            pnlRecommendedCard4 = new Panel();
-
-            picRecommendedCover1 = new PictureBox();
-            picRecommendedCover2 = new PictureBox();
-            picRecommendedCover3 = new PictureBox();
-            picRecommendedCover4 = new PictureBox();
-
-            lblRecommendedName1 = new Label();
-            lblRecommendedName2 = new Label();
-            lblRecommendedName3 = new Label();
-            lblRecommendedName4 = new Label();
-
-            lblRecommendedRating1 = new Label();
-            lblRecommendedRating2 = new Label();
-            lblRecommendedRating3 = new Label();
-            lblRecommendedRating4 = new Label();
-
-            lblRecommendedPrice1 = new Label();
-            lblRecommendedPrice2 = new Label();
-            lblRecommendedPrice3 = new Label();
-            lblRecommendedPrice4 = new Label();
-
-            lblCardGamePrice = new Label();
-            lblCardGameRating = new Label();
-            lblCardGameName = new Label();
-            picGameCover = new PictureBox();
-
-            lblCardGamePrice2 = new Label();
-            lblCardGameRating2 = new Label();
-            lblCardGameName2 = new Label();
-            picGameCover2 = new PictureBox();
-
-            lblCardGamePrice3 = new Label();
-            lblCardGameRating3 = new Label();
-            lblCardGameName3 = new Label();
-            picGameCover3 = new PictureBox();
-
-            lblCardGamePrice4 = new Label();
-            lblCardGameRating4 = new Label();
-            lblCardGameName4 = new Label();
-            picGameCover4 = new PictureBox();
-
             oracleCommandBuilder1 = new Oracle.ManagedDataAccess.Client.OracleCommandBuilder();
 
             pnlSidebar.SuspendLayout();
+            pnlBrand.SuspendLayout();
             pnlMain.SuspendLayout();
             pnlTopBar.SuspendLayout();
             pnlUser.SuspendLayout();
@@ -130,75 +90,98 @@ namespace alSati_store
             pnlRecommended.SuspendLayout();
             flpRecommended.SuspendLayout();
 
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover1).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover2).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover3).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover4).BeginInit();
-
-            ((System.ComponentModel.ISupportInitialize)picGameCover).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover2).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover3).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover4).BeginInit();
-
             SuspendLayout();
 
             // pnlSidebar
-            pnlSidebar.BackColor = Color.FromArgb(29, 18, 25);
+            pnlSidebar.BackColor = Color.FromArgb(20, 14, 27);
             pnlSidebar.Controls.Add(btnAddGame);
             pnlSidebar.Controls.Add(btnStore);
             pnlSidebar.Controls.Add(btnLibrary);
             pnlSidebar.Controls.Add(btnWishlist);
             pnlSidebar.Controls.Add(btnHome);
-            pnlSidebar.Controls.Add(lblLogo);
+            pnlSidebar.Controls.Add(pnlBrand);
             pnlSidebar.Dock = DockStyle.Left;
             pnlSidebar.Name = "pnlSidebar";
-            pnlSidebar.Size = new Size(250, 900);
+            pnlSidebar.Size = new Size(225, 900);
             pnlSidebar.TabIndex = 0;
+
+            // pnlBrand
+            pnlBrand.BackColor = Color.FromArgb(20, 14, 27);
+            pnlBrand.Dock = DockStyle.Top;
+            pnlBrand.Height = 155;
+            pnlBrand.Name = "pnlBrand";
+            pnlBrand.TabIndex = 0;
+
+            // lblBrandIcon
+            lblBrandIcon.BackColor = Color.FromArgb(52, 28, 52);
+            lblBrandIcon.Font = new Font("Segoe UI Symbol", 28F, FontStyle.Bold);
+            lblBrandIcon.ForeColor = Color.FromArgb(235, 95, 155);
+            lblBrandIcon.Location = new Point(80, 16);
+            lblBrandIcon.Name = "lblBrandIcon";
+            lblBrandIcon.Size = new Size(64, 64);
+            lblBrandIcon.TabIndex = 0;
+            lblBrandIcon.Text = "✦";
+            lblBrandIcon.TextAlign = ContentAlignment.MiddleCenter;
 
             // lblLogo
             lblLogo.BackColor = Color.Transparent;
-            lblLogo.Dock = DockStyle.Top;
-            lblLogo.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+            lblLogo.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             lblLogo.ForeColor = Color.White;
-            lblLogo.Height = 105;
+            lblLogo.Location = new Point(10, 86);
             lblLogo.Name = "lblLogo";
+            lblLogo.Size = new Size(205, 32);
             lblLogo.TabIndex = 1;
             lblLogo.Text = "alSati Store";
             lblLogo.TextAlign = ContentAlignment.MiddleCenter;
 
+            // lblBrandSubtitle
+            lblBrandSubtitle.BackColor = Color.Transparent;
+            lblBrandSubtitle.Font = new Font("Segoe UI", 7.8F, FontStyle.Bold);
+            lblBrandSubtitle.ForeColor = Color.FromArgb(165, 145, 175);
+            lblBrandSubtitle.Location = new Point(10, 118);
+            lblBrandSubtitle.Name = "lblBrandSubtitle";
+            lblBrandSubtitle.Size = new Size(205, 22);
+            lblBrandSubtitle.TabIndex = 2;
+            lblBrandSubtitle.Text = "YOUR GAMING WORLD";
+            lblBrandSubtitle.TextAlign = ContentAlignment.MiddleCenter;
+
+            pnlBrand.Controls.Add(lblBrandIcon);
+            pnlBrand.Controls.Add(lblLogo);
+            pnlBrand.Controls.Add(lblBrandSubtitle);
+
             // btnHome
-            ConfigureNavigationButton(btnHome, "⌂   Home", 2);
-            btnHome.BackColor = Color.FromArgb(160, 65, 105);
+            ConfigureNavigationButton(btnHome, "⌂   Home", 1);
+            btnHome.BackColor = Color.FromArgb(215, 72, 134);
             btnHome.ForeColor = Color.White;
-            btnHome.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnHome.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
             btnHome.Click += btnHome_Click;
 
             // btnWishlist
-            ConfigureNavigationButton(btnWishlist, "♡   Wishlist", 3);
+            ConfigureNavigationButton(btnWishlist, "♡   Wishlist", 2);
             btnWishlist.Click += btnWishlist_Click;
 
             // btnLibrary
-            ConfigureNavigationButton(btnLibrary, "▣   Library", 4);
+            ConfigureNavigationButton(btnLibrary, "▣   Library", 3);
             btnLibrary.Click += btnLibrary_Click;
 
             // btnStore
-            ConfigureNavigationButton(btnStore, "▦   Store", 5);
+            ConfigureNavigationButton(btnStore, "▦   Store", 4);
             btnStore.Click += btnStore_Click;
 
             // btnAddGame
-            ConfigureNavigationButton(btnAddGame, "🎮   Add Game", 6);
+            ConfigureNavigationButton(btnAddGame, "＋   Add Game", 5);
             btnAddGame.Visible = false;
             btnAddGame.Click += btnAddGame_Click;
 
             // pnlMain
-            pnlMain.BackColor = Color.FromArgb(22, 11, 15);
+            pnlMain.BackColor = Color.FromArgb(14, 10, 20);
             pnlMain.Controls.Add(pnlRecommended);
             pnlMain.Controls.Add(pnlDiscover);
             pnlMain.Controls.Add(pnlFeatured);
             pnlMain.Controls.Add(pnlTopBar);
             pnlMain.Dock = DockStyle.Fill;
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(24, 18, 24, 18);
+            pnlMain.Padding = new Padding(26, 16, 26, 20);
             pnlMain.TabIndex = 1;
             pnlMain.AutoScroll = true;
 
@@ -207,45 +190,45 @@ namespace alSati_store
             pnlTopBar.Controls.Add(pnlUser);
             pnlTopBar.Controls.Add(pnlSearch);
             pnlTopBar.Dock = DockStyle.Top;
-            pnlTopBar.Height = 65;
+            pnlTopBar.Height = 68;
             pnlTopBar.Name = "pnlTopBar";
             pnlTopBar.TabIndex = 0;
 
             // pnlSearch
-            pnlSearch.BackColor = Color.FromArgb(43, 29, 35);
+            pnlSearch.BackColor = Color.FromArgb(30, 22, 40);
             pnlSearch.Controls.Add(lblSearchIcon);
             pnlSearch.Controls.Add(txtSearch);
-            pnlSearch.Location = new Point(5, 10);
+            pnlSearch.Location = new Point(4, 10);
             pnlSearch.Name = "pnlSearch";
-            pnlSearch.Size = new Size(370, 44);
+            pnlSearch.Size = new Size(430, 44);
             pnlSearch.TabIndex = 1;
 
             // lblSearchIcon
             lblSearchIcon.BackColor = Color.Transparent;
-            lblSearchIcon.Font = new Font("Segoe UI Symbol", 19F);
-            lblSearchIcon.ForeColor = Color.FromArgb(210, 175, 190);
-            lblSearchIcon.Location = new Point(5, 0);
+            lblSearchIcon.Font = new Font("Segoe UI Symbol", 18F);
+            lblSearchIcon.ForeColor = Color.FromArgb(185, 165, 205);
+            lblSearchIcon.Location = new Point(6, 0);
             lblSearchIcon.Name = "lblSearchIcon";
-            lblSearchIcon.Size = new Size(40, 42);
+            lblSearchIcon.Size = new Size(38, 42);
             lblSearchIcon.TabIndex = 1;
             lblSearchIcon.Text = "⌕";
             lblSearchIcon.TextAlign = ContentAlignment.MiddleCenter;
 
             // txtSearch
-            txtSearch.BackColor = Color.FromArgb(43, 29, 35);
+            txtSearch.BackColor = Color.FromArgb(30, 22, 40);
             txtSearch.BorderStyle = BorderStyle.None;
             txtSearch.Font = new Font("Segoe UI", 11F);
             txtSearch.ForeColor = Color.White;
             txtSearch.Location = new Point(48, 11);
             txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "Search games...";
-            txtSearch.Size = new Size(305, 25);
+            txtSearch.PlaceholderText = "Search games, genres...";
+            txtSearch.Size = new Size(365, 25);
             txtSearch.TabIndex = 0;
             txtSearch.TextChanged += textBox1_TextChanged;
 
             // pnlUser
             pnlUser.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            pnlUser.BackColor = Color.FromArgb(43, 29, 35);
+            pnlUser.BackColor = Color.FromArgb(30, 22, 40);
             pnlUser.Controls.Add(lblUserIcon);
             pnlUser.Controls.Add(lblUserName);
             pnlUser.Location = new Point(650, 10);
@@ -255,102 +238,100 @@ namespace alSati_store
 
             // lblUserIcon
             lblUserIcon.BackColor = Color.Transparent;
-            lblUserIcon.Font = new Font("Segoe UI Symbol", 17F);
-            lblUserIcon.ForeColor = Color.FromArgb(210, 175, 190);
-            lblUserIcon.Location = new Point(5, 0);
+            lblUserIcon.Font = new Font("Segoe UI Symbol", 16F);
+            lblUserIcon.ForeColor = Color.FromArgb(215, 72, 134);
+            lblUserIcon.Location = new Point(6, 0);
             lblUserIcon.Name = "lblUserIcon";
-            lblUserIcon.Size = new Size(40, 44);
+            lblUserIcon.Size = new Size(38, 44);
             lblUserIcon.TabIndex = 1;
             lblUserIcon.Text = "◉";
             lblUserIcon.TextAlign = ContentAlignment.MiddleCenter;
 
             // lblUserName
             lblUserName.BackColor = Color.Transparent;
-            lblUserName.Font = new Font("Segoe UI", 10.5F);
+            lblUserName.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
             lblUserName.ForeColor = Color.White;
-            lblUserName.Location = new Point(52, 0);
+            lblUserName.Location = new Point(48, 0);
             lblUserName.Name = "lblUserName";
-            lblUserName.Size = new Size(125, 44);
+            lblUserName.Size = new Size(130, 44);
             lblUserName.TabIndex = 0;
             lblUserName.Text = "Guest";
             lblUserName.TextAlign = ContentAlignment.MiddleLeft;
 
             // pnlFeatured
-            pnlFeatured.BackColor = Color.FromArgb(34, 19, 25);
+            pnlFeatured.BackColor = Color.FromArgb(24, 17, 33);
             pnlFeatured.Controls.Add(pnlSlideIndicators);
             pnlFeatured.Controls.Add(pnlGameInfo);
             pnlFeatured.Controls.Add(picFeaturedGame);
             pnlFeatured.Dock = DockStyle.Top;
-            pnlFeatured.Height = 405;
+            pnlFeatured.Height = 440;
             pnlFeatured.Name = "pnlFeatured";
             pnlFeatured.TabIndex = 1;
-            pnlFeatured.Margin = new Padding(0, 0, 0, 18);
+            pnlFeatured.Margin = new Padding(0, 0, 0, 20);
 
             // picFeaturedGame
-            picFeaturedGame.BackColor = Color.FromArgb(25, 19, 34);
+            picFeaturedGame.BackColor = Color.FromArgb(24, 17, 33);
             picFeaturedGame.Dock = DockStyle.Fill;
             picFeaturedGame.Name = "picFeaturedGame";
-            picFeaturedGame.SizeMode = PictureBoxSizeMode.Zoom;
+            picFeaturedGame.SizeMode = PictureBoxSizeMode.StretchImage;
             picFeaturedGame.TabIndex = 0;
             picFeaturedGame.TabStop = false;
 
             // pnlGameInfo
-            pnlGameInfo.BackColor = Color.FromArgb(225, 24, 15, 22);
+            pnlGameInfo.BackColor = Color.Transparent;
             pnlGameInfo.Controls.Add(lblGameTitle);
             pnlGameInfo.Controls.Add(lblGameRating);
             pnlGameInfo.Controls.Add(lblGamePrice);
             pnlGameInfo.Controls.Add(pnlTagRPG);
             pnlGameInfo.Controls.Add(pnlTagAction);
             pnlGameInfo.Controls.Add(pnlTagAdventure);
-            pnlGameInfo.Dock = DockStyle.Top;
-            pnlGameInfo.Height = 135;
+            pnlGameInfo.Dock = DockStyle.Bottom;
+            pnlGameInfo.Height = 145;
             pnlGameInfo.Name = "pnlGameInfo";
             pnlGameInfo.TabIndex = 2;
 
             // lblGameTitle
             lblGameTitle.BackColor = Color.Transparent;
-            lblGameTitle.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+            lblGameTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
             lblGameTitle.ForeColor = Color.White;
-            lblGameTitle.Location = new Point(28, 12);
+            lblGameTitle.Location = new Point(34, 210);
             lblGameTitle.Name = "lblGameTitle";
-            lblGameTitle.Size = new Size(650, 48);
+            lblGameTitle.Size = new Size(650, 52);
             lblGameTitle.TabIndex = 0;
-            lblGameTitle.Text = "The Witcher 3: Wild Hunt";
+            lblGameTitle.Text = "Featured Game";
             lblGameTitle.TextAlign = ContentAlignment.MiddleLeft;
 
             // lblGameRating
             lblGameRating.BackColor = Color.Transparent;
             lblGameRating.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblGameRating.ForeColor = Color.FromArgb(255, 190, 90);
-            lblGameRating.Location = new Point(30, 65);
+            lblGameRating.ForeColor = Color.FromArgb(255, 196, 82);
+            lblGameRating.Location = new Point(36, 266);
             lblGameRating.Name = "lblGameRating";
-            lblGameRating.Size = new Size(180, 28);
+            lblGameRating.Size = new Size(280, 26);
             lblGameRating.TabIndex = 1;
             lblGameRating.Text = "★  0.0 / 5";
 
             // lblGamePrice
             lblGamePrice.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblGamePrice.BackColor = Color.Transparent;
-            lblGamePrice.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            lblGamePrice.BackColor = Color.FromArgb(40, 29, 54);
+            lblGamePrice.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             lblGamePrice.ForeColor = Color.White;
-            lblGamePrice.Location = new Point(650, 45);
+            lblGamePrice.Location = new Point(650, 340);
             lblGamePrice.Name = "lblGamePrice";
-            lblGamePrice.Size = new Size(180, 48);
+            lblGamePrice.Size = new Size(140, 42);
             lblGamePrice.TabIndex = 4;
             lblGamePrice.Text = "$29.99";
-            lblGamePrice.TextAlign = ContentAlignment.MiddleRight;
+            lblGamePrice.TextAlign = ContentAlignment.MiddleCenter;
 
-            // pnlTagRPG
+            // Tags
             ConfigureTagPanel(pnlTagRPG, lblTagRPG, "RPG",
-                Color.FromArgb(109, 49, 73), 30, 99, 65);
+                Color.FromArgb(56, 38, 72), 36, 300, 65);
 
-            // pnlTagAction
             ConfigureTagPanel(pnlTagAction, lblTagAction, "Action",
-                Color.FromArgb(104, 76, 36), 105, 99, 70);
+                Color.FromArgb(56, 38, 72), 110, 300, 70);
 
-            // pnlTagAdventure
             ConfigureTagPanel(pnlTagAdventure, lblTagAdventure, "Adventure",
-                Color.FromArgb(72, 91, 49), 185, 99, 100);
+                Color.FromArgb(56, 38, 72), 190, 300, 100);
 
             // pnlSlideIndicators
             pnlSlideIndicators.Anchor = AnchorStyles.Bottom;
@@ -359,12 +340,11 @@ namespace alSati_store
             pnlSlideIndicators.Controls.Add(lblIndicator2);
             pnlSlideIndicators.Controls.Add(lblIndicator3);
             pnlSlideIndicators.Controls.Add(lblIndicator4);
-            pnlSlideIndicators.Location = new Point(350, 375);
+            pnlSlideIndicators.Location = new Point(350, 405);
             pnlSlideIndicators.Name = "pnlSlideIndicators";
             pnlSlideIndicators.Size = new Size(166, 20);
             pnlSlideIndicators.TabIndex = 5;
 
-            // Indicators
             ConfigureIndicator(lblIndicator1, 0, true);
             ConfigureIndicator(lblIndicator2, 42, false);
             ConfigureIndicator(lblIndicator3, 84, false);
@@ -377,7 +357,7 @@ namespace alSati_store
             pnlDiscover.Controls.Add(btnDiscoverLeft);
             pnlDiscover.Controls.Add(btnDiscoverRight);
             pnlDiscover.Dock = DockStyle.Top;
-            pnlDiscover.Height = 480;
+            pnlDiscover.Height = 456;
             pnlDiscover.Name = "pnlDiscover";
             pnlDiscover.TabIndex = 2;
 
@@ -385,9 +365,9 @@ namespace alSati_store
             lblDiscoverTitle.BackColor = Color.Transparent;
             lblDiscoverTitle.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             lblDiscoverTitle.ForeColor = Color.White;
-            lblDiscoverTitle.Location = new Point(5, 0);
+            lblDiscoverTitle.Location = new Point(2, 10);
             lblDiscoverTitle.Name = "lblDiscoverTitle";
-            lblDiscoverTitle.Size = new Size(350, 42);
+            lblDiscoverTitle.Size = new Size(350, 40);
             lblDiscoverTitle.TabIndex = 0;
             lblDiscoverTitle.Text = "Discover Games";
             lblDiscoverTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -397,17 +377,14 @@ namespace alSati_store
             flpGames.BackColor = Color.Transparent;
             flpGames.Dock = DockStyle.Bottom;
             flpGames.FlowDirection = FlowDirection.LeftToRight;
-            flpGames.Location = new Point(0, 45);
+            flpGames.Location = new Point(0, 54);
             flpGames.Name = "flpGames";
-            flpGames.Padding = new Padding(5);
-            flpGames.Size = new Size(850, 435);
+            flpGames.Padding = new Padding(0);
+            flpGames.Size = new Size(850, 400);
             flpGames.TabIndex = 1;
             flpGames.WrapContents = false;
 
-            // btnDiscoverLeft
             ConfigureArrowButton(btnDiscoverLeft, "btnDiscoverLeft", "‹", 0);
-
-            // btnDiscoverRight
             ConfigureArrowButton(btnDiscoverRight, "btnDiscoverRight", "›", 0);
 
             // pnlRecommended
@@ -417,7 +394,7 @@ namespace alSati_store
             pnlRecommended.Controls.Add(btnRecommendedLeft);
             pnlRecommended.Controls.Add(btnRecommendedRight);
             pnlRecommended.Dock = DockStyle.Top;
-            pnlRecommended.Height = 480;
+            pnlRecommended.Height = 456;
             pnlRecommended.Name = "pnlRecommended";
             pnlRecommended.TabIndex = 3;
 
@@ -425,9 +402,9 @@ namespace alSati_store
             lblRecommendedTitle.BackColor = Color.Transparent;
             lblRecommendedTitle.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             lblRecommendedTitle.ForeColor = Color.White;
-            lblRecommendedTitle.Location = new Point(5, 0);
+            lblRecommendedTitle.Location = new Point(2, 10);
             lblRecommendedTitle.Name = "lblRecommendedTitle";
-            lblRecommendedTitle.Size = new Size(400, 42);
+            lblRecommendedTitle.Size = new Size(400, 40);
             lblRecommendedTitle.TabIndex = 0;
             lblRecommendedTitle.Text = "Recommended for You";
             lblRecommendedTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -437,70 +414,20 @@ namespace alSati_store
             flpRecommended.BackColor = Color.Transparent;
             flpRecommended.Dock = DockStyle.Bottom;
             flpRecommended.FlowDirection = FlowDirection.LeftToRight;
-            flpRecommended.Location = new Point(0, 45);
+            flpRecommended.Location = new Point(0, 54);
             flpRecommended.Name = "flpRecommended";
-            flpRecommended.Padding = new Padding(5);
-            flpRecommended.Size = new Size(850, 435);
+            flpRecommended.Padding = new Padding(0);
+            flpRecommended.Size = new Size(850, 400);
             flpRecommended.TabIndex = 1;
             flpRecommended.WrapContents = false;
 
-            // Legacy recommended card controls
-            ConfigureLegacyCard(pnlRecommendedCard1, "pnlRecommendedCard1", 0);
-            ConfigureLegacyCard(pnlRecommendedCard2, "pnlRecommendedCard2", 1);
-            ConfigureLegacyCard(pnlRecommendedCard3, "pnlRecommendedCard3", 2);
-            ConfigureLegacyCard(pnlRecommendedCard4, "pnlRecommendedCard4", 3);
-
-            ConfigureLegacyPicture(picRecommendedCover1, "picRecommendedCover1");
-            ConfigureLegacyPicture(picRecommendedCover2, "picRecommendedCover2");
-            ConfigureLegacyPicture(picRecommendedCover3, "picRecommendedCover3");
-            ConfigureLegacyPicture(picRecommendedCover4, "picRecommendedCover4");
-
-            ConfigureLegacyLabel(lblRecommendedName1, "lblRecommendedName1");
-            ConfigureLegacyLabel(lblRecommendedName2, "lblRecommendedName2");
-            ConfigureLegacyLabel(lblRecommendedName3, "lblRecommendedName3");
-            ConfigureLegacyLabel(lblRecommendedName4, "lblRecommendedName4");
-
-            ConfigureLegacyLabel(lblRecommendedRating1, "lblRecommendedRating1");
-            ConfigureLegacyLabel(lblRecommendedRating2, "lblRecommendedRating2");
-            ConfigureLegacyLabel(lblRecommendedRating3, "lblRecommendedRating3");
-            ConfigureLegacyLabel(lblRecommendedRating4, "lblRecommendedRating4");
-
-            ConfigureLegacyLabel(lblRecommendedPrice1, "lblRecommendedPrice1");
-            ConfigureLegacyLabel(lblRecommendedPrice2, "lblRecommendedPrice2");
-            ConfigureLegacyLabel(lblRecommendedPrice3, "lblRecommendedPrice3");
-            ConfigureLegacyLabel(lblRecommendedPrice4, "lblRecommendedPrice4");
-
-            // btnRecommendedLeft
             ConfigureArrowButton(btnRecommendedLeft, "btnRecommendedLeft", "‹", 0);
-
-            // btnRecommendedRight
             ConfigureArrowButton(btnRecommendedRight, "btnRecommendedRight", "›", 0);
-
-            // Legacy Discover controls
-            ConfigureLegacyLabel(lblCardGameName, "lblCardGameName");
-            ConfigureLegacyLabel(lblCardGameRating, "lblCardGameRating");
-            ConfigureLegacyLabel(lblCardGamePrice, "lblCardGamePrice");
-            ConfigureLegacyPicture(picGameCover, "picGameCover");
-
-            ConfigureLegacyLabel(lblCardGameName2, "lblCardGameName2");
-            ConfigureLegacyLabel(lblCardGameRating2, "lblCardGameRating2");
-            ConfigureLegacyLabel(lblCardGamePrice2, "lblCardGamePrice2");
-            ConfigureLegacyPicture(picGameCover2, "picGameCover2");
-
-            ConfigureLegacyLabel(lblCardGameName3, "lblCardGameName3");
-            ConfigureLegacyLabel(lblCardGameRating3, "lblCardGameRating3");
-            ConfigureLegacyLabel(lblCardGamePrice3, "lblCardGamePrice3");
-            ConfigureLegacyPicture(picGameCover3, "picGameCover3");
-
-            ConfigureLegacyLabel(lblCardGameName4, "lblCardGameName4");
-            ConfigureLegacyLabel(lblCardGameRating4, "lblCardGameRating4");
-            ConfigureLegacyLabel(lblCardGamePrice4, "lblCardGamePrice4");
-            ConfigureLegacyPicture(picGameCover4, "picGameCover4");
 
             // MainForm
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(15, 11, 22);
+            BackColor = Color.FromArgb(14, 10, 20);
             ClientSize = new Size(1440, 900);
             Controls.Add(pnlMain);
             Controls.Add(pnlSidebar);
@@ -512,6 +439,7 @@ namespace alSati_store
             Load += MainForm_Load;
 
             pnlSidebar.ResumeLayout(false);
+            pnlBrand.ResumeLayout(false);
             pnlMain.ResumeLayout(false);
             pnlTopBar.ResumeLayout(false);
             pnlUser.ResumeLayout(false);
@@ -532,34 +460,30 @@ namespace alSati_store
             pnlRecommended.ResumeLayout(false);
             flpRecommended.ResumeLayout(false);
 
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover1).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover2).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover3).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picRecommendedCover4).EndInit();
-
-            ((System.ComponentModel.ISupportInitialize)picGameCover).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover2).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover3).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picGameCover4).EndInit();
-
             ResumeLayout(false);
         }
 
         private void ConfigureNavigationButton(Button button, string text, int tabIndex)
         {
-            button.BackColor = Color.FromArgb(29, 18, 25);
+            button.BackColor = Color.FromArgb(20, 14, 27);
             button.Cursor = Cursors.Hand;
             button.Dock = DockStyle.Top;
             button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(75, 42, 58);
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(42, 30, 56);
             button.FlatStyle = FlatStyle.Flat;
-            button.Font = new Font("Segoe UI", 11F);
-            button.ForeColor = Color.FromArgb(230, 215, 220);
-            button.Height = 58;
-            button.Name = "btn" + text.Replace(" ", "").Replace("⌂", "").Replace("♡", "").Replace("▣", "").Replace("▦", "").Replace("🎮", "");
+            button.Font = new Font("Segoe UI", 10.5F);
+            button.ForeColor = Color.FromArgb(195, 188, 212);
+            button.Height = 52;
+            button.Name = "btn" + text.Replace(" ", "")
+                .Replace("⌂", "")
+                .Replace("♡", "")
+                .Replace("▣", "")
+                .Replace("▦", "")
+                .Replace("＋", "");
             button.TabIndex = tabIndex;
             button.Text = text;
             button.TextAlign = ContentAlignment.MiddleLeft;
+            button.Padding = new Padding(22, 0, 0, 0);
             button.UseVisualStyleBackColor = false;
         }
 
@@ -576,13 +500,13 @@ namespace alSati_store
             panel.Controls.Add(label);
             panel.Location = new Point(x, y);
             panel.Name = "pnlTag" + text;
-            panel.Size = new Size(width, 25);
+            panel.Size = new Size(width, 26);
             panel.TabIndex = 1;
 
             label.BackColor = Color.Transparent;
             label.Dock = DockStyle.Fill;
-            label.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label.ForeColor = Color.White;
+            label.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+            label.ForeColor = Color.FromArgb(235, 225, 245);
             label.Name = "lblTag" + text;
             label.Text = text;
             label.TextAlign = ContentAlignment.MiddleCenter;
@@ -591,12 +515,12 @@ namespace alSati_store
         private void ConfigureIndicator(Label indicator, int x, bool active)
         {
             indicator.BackColor = active
-                ? Color.FromArgb(190, 75, 125)
-                : Color.FromArgb(150, 140, 150);
+                ? Color.FromArgb(215, 72, 134)
+                : Color.FromArgb(140, 135, 160);
 
             indicator.Location = new Point(x, 6);
             indicator.Name = "lblIndicator" + (x / 42 + 1);
-            indicator.Size = active ? new Size(30, 8) : new Size(9, 8);
+            indicator.Size = active ? new Size(32, 7) : new Size(10, 7);
             indicator.TabIndex = 0;
             indicator.Text = "";
         }
@@ -607,16 +531,16 @@ namespace alSati_store
             string symbol,
             int x)
         {
-            button.BackColor = Color.FromArgb(55, 38, 48);
+            button.BackColor = Color.FromArgb(44, 32, 58);
             button.Cursor = Cursors.Hand;
             button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(125, 65, 100);
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(215, 72, 134);
             button.FlatStyle = FlatStyle.Flat;
-            button.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
+            button.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
             button.ForeColor = Color.White;
             button.Location = new Point(x, 165);
             button.Name = controlName;
-            button.Size = new Size(42, 58);
+            button.Size = new Size(42, 54);
             button.TabIndex = 10;
             button.Text = symbol;
             button.UseVisualStyleBackColor = false;
@@ -624,166 +548,43 @@ namespace alSati_store
             button.BringToFront();
         }
 
-        private void ConfigureLegacyCard(Panel card, string name, int index)
-        {
-            card.BackColor = Color.FromArgb(35, 29, 43);
-            card.Name = name;
-            card.Size = new Size(350, 400);
-            card.TabIndex = index;
-        }
-
-        private void ConfigureLegacyPicture(PictureBox picture, string name)
-        {
-            picture.BackColor = Color.FromArgb(25, 19, 34);
-            picture.Name = name;
-            picture.Size = new Size(350, 260);
-            picture.SizeMode = PictureBoxSizeMode.Zoom;
-            picture.TabStop = false;
-        }
-
-        private void ConfigureLegacyLabel(Label label, string name)
-        {
-            label.BackColor = Color.Transparent;
-            label.ForeColor = Color.White;
-            label.Name = name;
-            label.Size = new Size(320, 28);
-        }
-
-        private void ConfigureGameCard(
-            Panel card, PictureBox cover, Label name,
-            Label rating, Label price, string cardName,
-            string coverName, string nameLabel, string ratingLabel,
-            string priceLabel, string gameTitle, int index)
-        {
-            card.BackColor = Color.FromArgb(35, 29, 43);
-            card.Controls.Add(price);
-            card.Controls.Add(rating);
-            card.Controls.Add(name);
-            card.Controls.Add(cover);
-            card.Cursor = Cursors.Hand;
-            card.Margin = new Padding(8);
-            card.Name = cardName;
-            card.Size = new Size(350, 400);
-            card.TabIndex = index;
-
-            price.BackColor = Color.Transparent;
-            price.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
-            price.ForeColor = Color.White;
-            price.Location = new Point(15, 355);
-            price.Name = priceLabel;
-            price.Size = new Size(320, 28);
-            price.Text = "$29.99";
-            price.TextAlign = ContentAlignment.MiddleLeft;
-
-            rating.BackColor = Color.Transparent;
-            rating.Font = new Font("Segoe UI", 9.5F);
-            rating.ForeColor = Color.FromArgb(255, 190, 90);
-            rating.Location = new Point(15, 320);
-            rating.Name = ratingLabel;
-            rating.Size = new Size(320, 28);
-            rating.Text = "★  4.8 / 5";
-            rating.TextAlign = ContentAlignment.MiddleLeft;
-
-            name.BackColor = Color.Transparent;
-            name.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
-            name.ForeColor = Color.White;
-            name.Location = new Point(15, 270);
-            name.Name = nameLabel;
-            name.Size = new Size(320, 42);
-            name.Text = gameTitle;
-            name.TextAlign = ContentAlignment.MiddleLeft;
-
-            cover.BackColor = Color.FromArgb(25, 19, 34);
-            cover.Location = new Point(0, 0);
-            cover.Name = coverName;
-            cover.Size = new Size(350, 260);
-            cover.SizeMode = PictureBoxSizeMode.Zoom;
-            cover.TabStop = false;
-        }
-
-        private void ConfigureRecommendedCard(
-            Panel card, PictureBox cover, Label name,
-            Label rating, Label price, string cardName,
-            string coverName, string nameLabel, string ratingLabel,
-            string priceLabel, int index)
-        {
-            ConfigureGameCard(
-                card, cover, name, rating, price,
-                cardName, coverName, nameLabel, ratingLabel,
-                priceLabel, "Recommended Game", index);
-        }
-
         #endregion
 
         private Panel pnlSidebar;
+        private Panel pnlBrand;
+        private Label lblBrandIcon;
+        private Label lblBrandSubtitle;
         private Label lblLogo;
+
         private Button btnStore;
         private Button btnLibrary;
         private Button btnWishlist;
         private Button btnHome;
+        private Button btnAddGame;
+
         private Panel pnlMain;
 
         private Panel pnlDiscover;
         private Label lblDiscoverTitle;
         private HiddenScrollFlowLayoutPanel flpGames;
-        private Label lblCardGamePrice;
-        private Label lblCardGameRating;
-        private Label lblCardGameName;
-        private PictureBox picGameCover;
-        private Label lblCardGamePrice2;
-        private Label lblCardGameRating2;
-        private Label lblCardGameName2;
-        private PictureBox picGameCover2;
-        private Label lblCardGamePrice3;
-        private Label lblCardGameRating3;
-        private Label lblCardGameName3;
-        private PictureBox picGameCover3;
-        private Label lblCardGamePrice4;
-        private Label lblCardGameRating4;
-        private Label lblCardGameName4;
-        private PictureBox picGameCover4;
-
         private Button btnDiscoverLeft;
         private Button btnDiscoverRight;
 
         private Panel pnlRecommended;
         private Label lblRecommendedTitle;
         private HiddenScrollFlowLayoutPanel flpRecommended;
-
-        private Panel pnlRecommendedCard1;
-        private PictureBox picRecommendedCover1;
-        private Label lblRecommendedName1;
-        private Label lblRecommendedRating1;
-        private Label lblRecommendedPrice1;
-
-        private Panel pnlRecommendedCard2;
-        private PictureBox picRecommendedCover2;
-        private Label lblRecommendedName2;
-        private Label lblRecommendedRating2;
-        private Label lblRecommendedPrice2;
-
-        private Panel pnlRecommendedCard3;
-        private PictureBox picRecommendedCover3;
-        private Label lblRecommendedName3;
-        private Label lblRecommendedRating3;
-        private Label lblRecommendedPrice3;
-
-        private Panel pnlRecommendedCard4;
-        private PictureBox picRecommendedCover4;
-        private Label lblRecommendedName4;
-        private Label lblRecommendedRating4;
-        private Label lblRecommendedPrice4;
-
         private Button btnRecommendedLeft;
         private Button btnRecommendedRight;
 
         private Panel pnlFeatured;
         private Panel pnlGameInfo;
         private Panel pnlSlideIndicators;
+
         private Label lblIndicator4;
         private Label lblIndicator3;
         private Label lblIndicator2;
         private Label lblIndicator1;
+
         private Label lblGameTitle;
         private Label lblGameRating;
         private Label lblGamePrice;
@@ -805,7 +606,6 @@ namespace alSati_store
         private Label lblSearchIcon;
         private TextBox txtSearch;
 
-        private Button btnAddGame;
         private Oracle.ManagedDataAccess.Client.OracleCommandBuilder oracleCommandBuilder1;
     }
 }

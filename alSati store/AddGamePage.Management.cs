@@ -22,22 +22,34 @@ namespace alSati_store
         private Label lblManagementCount;
 
         private List<Game> managementGames = new List<Game>();
+        private readonly GameRepository repository = new GameRepository();
 
         private int editingGameId = -1;
         private string existingCoverImagePath = "";
         private string existingIconImagePath = "";
         private readonly List<string> existingScreenshotPaths = new List<string>();
 
+        private Panel pnlCategoryManagement;
+        private ListBox lstCategories;
+        private TextBox txtCategoryName;
+        private Button btnOpenCategories;
+        private Button btnBackFromCategories;
+        private Button btnAddCategory;
+        private Button btnEditCategory;
+        private Button btnDeleteCategory;
+        private Label lblCategoryManagementTitle;
+        private string selectedCategoryName = "";
+
         private void InitializeManagementInterface()
         {
             btnOpenManagement = new Button
             {
-                Text = "Manage Games",
-                Size = new Size(125, 38),
+                Text = "🎮 Manage Games",
+                Size = new Size(145, 38),
                 BackColor = Color.FromArgb(65, 55, 75),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
 
@@ -46,15 +58,33 @@ namespace alSati_store
 
             pnlPageHeader.Controls.Add(btnOpenManagement);
 
+            btnOpenCategories = new Button
+            {
+                Text = "🏷 Manage Categories",
+                Size = new Size(175, 38),
+                BackColor = Color.FromArgb(65, 55, 75),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+
+            btnOpenCategories.FlatAppearance.BorderSize = 0;
+            btnOpenCategories.Click += (s, e) => ShowCategoryManagement();
+
+            pnlPageHeader.Controls.Add(btnOpenCategories);
+
+            InitializeCategoryManagement();
+
             btnBackToAdd = new Button
             {
-                Text = "Back to Add Game",
-                Size = new Size(145, 38),
+                Text = "← Back to Add Game",
+                Size = new Size(160, 38),
                 Location = new Point(15, 15),
                 BackColor = Color.FromArgb(65, 55, 75),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
 
@@ -142,15 +172,15 @@ namespace alSati_store
             dgvGames.Columns["Rating"].FillWeight = 55;
 
             btnEditSelected = CreateManagementButton(
-                "Edit Selected",
+                "✏ Edit Selected",
                 Color.FromArgb(105, 65, 160));
 
             btnDeleteSelected = CreateManagementButton(
-                "Delete Selected",
+                "🗑 Delete Selected",
                 Color.FromArgb(145, 48, 60));
 
             btnRefreshGames = CreateManagementButton(
-                "Refresh",
+                "↻ Refresh",
                 Color.FromArgb(65, 55, 75));
 
             btnEditSelected.Click += (s, e) => EditSelectedGame();
@@ -173,9 +203,398 @@ namespace alSati_store
 
             Controls.Add(pnlManagement);
 
+            pnlPageHeader.Controls.Add(btnBackToAdd);
+
             Resize += (s, e) => LayoutManagementInterface();
 
             LayoutManagementInterface();
+        }
+
+        private void InitializeCategoryManagement()
+        {
+            pnlCategoryManagement = new Panel
+            {
+                BackColor = Color.FromArgb(30, 22, 30),
+                Visible = false
+            };
+
+            lblCategoryManagementTitle = new Label
+            {
+                Text = "Manage Categories",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 17F, FontStyle.Bold),
+                ForeColor = Color.White
+            };
+
+            lstCategories = new ListBox
+            {
+                BackColor = Color.FromArgb(42, 34, 53),
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.None,
+                Font = new Font("Segoe UI", 10F),
+                IntegralHeight = false
+            };
+
+            txtCategoryName = new TextBox
+            {
+                BackColor = Color.FromArgb(48, 38, 58),
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 10F),
+                PlaceholderText = "Enter category name..."
+            };
+
+            btnAddCategory = CreateManagementButton(
+                "Add",
+                Color.FromArgb(55, 125, 85));
+
+            btnEditCategory = CreateManagementButton(
+                "Rename",
+                Color.FromArgb(105, 65, 160));
+
+            btnDeleteCategory = CreateManagementButton(
+                "Delete",
+                Color.FromArgb(145, 48, 60));
+
+            btnBackFromCategories = CreateManagementButton(
+                "Back",
+                Color.FromArgb(65, 55, 75));
+
+            btnAddCategory.Click += (s, e) => AddCategoryFromInterface();
+            btnEditCategory.Click += (s, e) => RenameCategoryFromInterface();
+            btnDeleteCategory.Click += (s, e) => DeleteCategoryFromInterface();
+            btnBackFromCategories.Click += (s, e) => ShowAddGame();
+
+            lstCategories.SelectedIndexChanged += (s, e) =>
+            {
+                if (lstCategories.SelectedItem != null)
+                {
+                    selectedCategoryName = lstCategories.SelectedItem.ToString();
+                    txtCategoryName.Text = selectedCategoryName;
+                }
+            };
+
+            pnlCategoryManagement.Controls.Add(lblCategoryManagementTitle);
+            pnlCategoryManagement.Controls.Add(lstCategories);
+            pnlCategoryManagement.Controls.Add(txtCategoryName);
+            pnlCategoryManagement.Controls.Add(btnAddCategory);
+            pnlCategoryManagement.Controls.Add(btnEditCategory);
+            pnlCategoryManagement.Controls.Add(btnDeleteCategory);
+            pnlCategoryManagement.Controls.Add(btnBackFromCategories);
+
+            Controls.Add(pnlCategoryManagement);
+        }
+
+        private void LayoutCategoryManagement()
+        {
+            if (pnlCategoryManagement == null || IsDisposed)
+                return;
+
+            int width = Math.Max(320, ClientSize.Width);
+            int margin = 25;
+            int panelHeight = Math.Max(300, ClientSize.Height - 182);
+            int availableWidth = Math.Max(270, width - margin * 2);
+
+            pnlCategoryManagement.SetBounds(
+                0,
+                100,
+                width,
+                panelHeight
+            );
+
+            lblCategoryManagementTitle.Location = new Point(margin, 20);
+
+            lstCategories.SetBounds(
+                margin,
+                65,
+                availableWidth,
+                Math.Max(100, panelHeight - 205)
+            );
+
+            txtCategoryName.SetBounds(
+                margin,
+                panelHeight - 125,
+                availableWidth,
+                35
+            );
+
+            int buttonGap = 8;
+            int buttonWidth = Math.Max(
+                60,
+                (availableWidth - buttonGap * 3) / 4
+            );
+
+            int buttonTop = panelHeight - 75;
+
+            btnAddCategory.SetBounds(
+                margin,
+                buttonTop,
+                buttonWidth,
+                40
+            );
+
+            btnEditCategory.SetBounds(
+                margin + buttonWidth + buttonGap,
+                buttonTop,
+                buttonWidth,
+                40
+            );
+
+            btnDeleteCategory.SetBounds(
+                margin + (buttonWidth + buttonGap) * 2,
+                buttonTop,
+                buttonWidth,
+                40
+            );
+
+            btnBackFromCategories.SetBounds(
+                margin + (buttonWidth + buttonGap) * 3,
+                buttonTop,
+                buttonWidth,
+                40
+            );
+        }
+
+        private void ShowCategoryManagement()
+        {
+            pnlGameInfo.Visible = false;
+            pnlArtwork.Visible = false;
+            pnlActions.Visible = false;
+            pnlManagement.Visible = false;
+
+            btnOpenManagement.Visible = false;
+            btnOpenCategories.Visible = false;
+            btnBackToAdd.Visible = false;
+
+            pnlCategoryManagement.Visible = true;
+            pnlCategoryManagement.BringToFront();
+
+            lblPageTitle.Text = "Manage Categories";
+            lblPageSubtitle.Text = "Add, rename, and manage game categories";
+
+            LoadCategoriesForManagement();
+            LayoutCategoryManagement();
+        }
+
+        private void LoadCategoriesForManagement()
+        {
+            string previousSelection = selectedCategoryName;
+
+            lstCategories.Items.Clear();
+
+            List<string> categories = repository.GetAllCategories();
+
+            foreach (string category in categories)
+            {
+                lstCategories.Items.Add(category);
+
+                if (category == previousSelection)
+                    lstCategories.SelectedItem = category;
+            }
+
+            if (lstCategories.SelectedItem == null)
+            {
+                selectedCategoryName = "";
+                txtCategoryName.Clear();
+            }
+        }
+
+        private void AddCategoryFromInterface()
+        {
+            string categoryName = txtCategoryName.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(categoryName))
+            {
+                MessageBox.Show(
+                    "Please enter a category name.",
+                    "Missing Category",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            try
+            {
+                repository.AddCategory(categoryName);
+
+                selectedCategoryName = categoryName;
+
+                LoadCategoriesForManagement();
+                RefreshGameCategoryChecklist();
+
+                MessageBox.Show(
+                    "Category added successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not add category. It may already exist.\n\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void RenameCategoryFromInterface()
+        {
+            if (string.IsNullOrWhiteSpace(selectedCategoryName))
+            {
+                MessageBox.Show(
+                    "Please select a category to rename.",
+                    "No Category Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            string oldName = selectedCategoryName;
+            string newName = txtCategoryName.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(newName))
+            {
+                MessageBox.Show(
+                    "Please enter the new category name.",
+                    "Missing Category Name",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            if (oldName == newName)
+                return;
+
+            try
+            {
+                repository.UpdateCategory(oldName, newName);
+
+                selectedCategoryName = newName;
+
+                LoadCategoriesForManagement();
+                RefreshGameCategoryChecklist(oldName, newName);
+
+                MessageBox.Show(
+                    "Category renamed successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not rename category. The new name may already exist.\n\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void DeleteCategoryFromInterface()
+        {
+            if (string.IsNullOrWhiteSpace(selectedCategoryName))
+            {
+                MessageBox.Show(
+                    "Please select a category to delete.",
+                    "No Category Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            string categoryName = selectedCategoryName;
+
+            DialogResult result = MessageBox.Show(
+                $"Are you sure you want to delete '{categoryName}'?",
+                "Confirm Deletion",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning
+            );
+
+            if (result != DialogResult.Yes)
+                return;
+
+            try
+            {
+                bool deleted = repository.DeleteCategory(categoryName);
+
+                if (!deleted)
+                {
+                    MessageBox.Show(
+                        "This category cannot be deleted because it is linked to one or more games.",
+                        "Cannot Delete Category",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                selectedCategoryName = "";
+                txtCategoryName.Clear();
+
+                LoadCategoriesForManagement();
+                RefreshGameCategoryChecklist();
+
+                MessageBox.Show(
+                    "Category deleted successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not delete category.\n\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void RefreshGameCategoryChecklist(
+            string renamedFrom = null,
+            string renamedTo = null)
+        {
+            HashSet<string> selectedCategories = new HashSet<string>(
+                clbGameCategories.CheckedItems
+                    .Cast<object>()
+                    .Select(item => item.ToString())
+            );
+
+            if (!string.IsNullOrWhiteSpace(renamedFrom) &&
+                !string.IsNullOrWhiteSpace(renamedTo) &&
+                selectedCategories.Remove(renamedFrom))
+            {
+                selectedCategories.Add(renamedTo);
+            }
+
+            LoadCategories();
+
+            for (int i = 0; i < clbGameCategories.Items.Count; i++)
+            {
+                string category = clbGameCategories.Items[i].ToString();
+
+                clbGameCategories.SetItemChecked(
+                    i,
+                    selectedCategories.Contains(category)
+                );
+            }
         }
 
         private Button CreateManagementButton(string text, Color color)
@@ -192,6 +611,7 @@ namespace alSati_store
             };
 
             button.FlatAppearance.BorderSize = 0;
+
             return button;
         }
 
@@ -203,8 +623,18 @@ namespace alSati_store
             int width = Math.Max(320, ClientSize.Width);
             int margin = width < 600 ? 12 : 24;
 
+            int topButtonsWidth =
+                btnOpenManagement.Width + 10 + btnOpenCategories.Width;
+
+            int topButtonsLeft = Math.Max(
+                margin,
+                width - topButtonsWidth - margin
+            );
+
+            btnOpenCategories.Location = new Point(topButtonsLeft, 30);
+
             btnOpenManagement.Location = new Point(
-                Math.Max(margin, width - btnOpenManagement.Width - margin),
+                topButtonsLeft + btnOpenCategories.Width + 10,
                 30
             );
 
@@ -259,6 +689,8 @@ namespace alSati_store
                 Math.Max(250, width - margin * 2),
                 Math.Max(120, pnlManagement.Height - 220)
             );
+
+            LayoutCategoryManagement();
         }
 
         private void ShowManagement()
@@ -267,13 +699,14 @@ namespace alSati_store
             pnlArtwork.Visible = false;
             pnlActions.Visible = false;
 
+            pnlCategoryManagement.Visible = false;
+
             pnlManagement.Visible = true;
             pnlManagement.BringToFront();
 
             btnOpenManagement.Visible = false;
+            btnOpenCategories.Visible = false;
             btnBackToAdd.Visible = true;
-
-            pnlPageHeader.Controls.Add(btnBackToAdd);
 
             lblPageTitle.Text = "Manage Games";
             lblPageSubtitle.Text = "Search, edit, and remove games from your store";
@@ -285,6 +718,7 @@ namespace alSati_store
         private void ShowAddGame()
         {
             pnlManagement.Visible = false;
+            pnlCategoryManagement.Visible = false;
 
             pnlGameInfo.Visible = true;
             pnlArtwork.Visible = true;
@@ -292,6 +726,7 @@ namespace alSati_store
 
             btnBackToAdd.Visible = false;
             btnOpenManagement.Visible = true;
+            btnOpenCategories.Visible = true;
 
             lblPageTitle.Text = editingGameId == -1
                 ? "Add New Game"
@@ -532,6 +967,7 @@ namespace alSati_store
                 UpdateScreenshotTitle();
 
                 btnSaveGame.Text = "Save Changes";
+
                 ShowAddGame();
             }
             catch (Exception ex)
