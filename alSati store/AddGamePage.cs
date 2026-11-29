@@ -15,7 +15,7 @@ namespace alSati_store
         private readonly List<string> screenshotImagePaths = new List<string>();
 
         private bool isUpdatingLayout;
-
+        
         public AddGamePage()
         {
             InitializeComponent();
@@ -163,6 +163,9 @@ namespace alSati_store
             lblInfoTitle.Location = new Point(padding, 18);
 
             int fieldTop = 65;
+            clbGameCategories.IntegralHeight = false;
+            clbGameCategories.ScrollAlwaysVisible = true;
+            clbGameCategories.MultiColumn = false;
             int halfWidth = (innerWidth - fieldGap) / 2;
 
             if (!compact)
@@ -180,7 +183,7 @@ namespace alSati_store
                 SetField(lblReleaseDate, dtpReleaseDate, padding, fieldTop, halfWidth);
                 SetField(lblCategoriesTitle, clbGameCategories, padding + halfWidth + fieldGap, fieldTop, halfWidth);
 
-                clbGameCategories.Height = 105;
+                clbGameCategories.Height = 100;
 
                 fieldTop += 145;
 

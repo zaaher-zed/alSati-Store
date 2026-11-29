@@ -166,5 +166,95 @@ namespace alSati_store
                 }
             }
         }
+        public bool AddCategory(string categoryName)
+        {
+            if (string.IsNullOrWhiteSpace(categoryName))
+                throw new ArgumentException("Category name cannot be empty.");
+
+            const string query = @"
+        INSERT INTO CATEGORIES (CATEGORY_NAME)
+        VALUES (:p_category_name)";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                connection.Open();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.BindByName = true;
+                    command.Parameters.Add(
+                        "p_category_name",
+                        OracleDbType.Varchar2).Value = categoryName.Trim();
+
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public bool UpdateCategory(string oldName, string newName)
+        {
+            if (string.IsNullOrWhiteSpace(oldName))
+                throw new ArgumentException("Original category name cannot be empty.");
+
+            if (string.IsNullOrWhiteSpace(newName))
+                throw new ArgumentException("New category name cannot be empty.");
+
+            const string query = @"
+        UPDATE CATEGORIES
+        SET CATEGORY_NAME = :p_new_name
+        WHERE CATEGORY_NAME = :p_old_name";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                connection.Open();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.BindByName = true;
+
+                    command.Parameters.Add(
+                        "p_new_name",
+                        OracleDbType.Varchar2).Value = newName.Trim();
+
+                    command.Parameters.Add(
+                        "p_old_name",
+                        OracleDbType.Varchar2).Value = oldName.Trim();
+
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public bool DeleteCategory(string categoryName)
+        {
+            if (string.IsNullOrWhiteSpace(categoryName))
+                throw new ArgumentException("Category name cannot be empty.");
+
+            const string query = @"
+        DELETE FROM CATEGORIES C
+        WHERE C.CATEGORY_NAME = :p_category_name
+          AND NOT EXISTS
+          (
+              SELECT 1
+              FROM GAME_CATEGORIES GC
+              WHERE GC.CATEGORY_ID = C.CATEGORY_ID
+          )";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                connection.Open();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.BindByName = true;
+
+                    command.Parameters.Add(
+                        "p_category_name",
+                        OracleDbType.Varchar2).Value = categoryName.Trim();
+
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
     }
 }

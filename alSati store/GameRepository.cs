@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
+using System.Threading.Tasks;
 
 namespace alSati_store
 {
@@ -1342,5 +1343,294 @@ namespace alSati_store
                 GameStatus = reader["GAME_STATUS"].ToString()
             };
         }
+
+        private async Task<List<Game>> GetGamesAsync(
+            string query,
+            Action<OracleCommand> configureCommand = null)
+        {
+            List<Game> games = new List<Game>();
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                await connection.OpenAsync();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.BindByName = true;
+                    configureCommand?.Invoke(command);
+
+                    using (OracleDataReader reader =
+                           await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            Game game = ReadGame(reader);
+
+                            // بعض الاستعلامات تحتوي على بيانات التقييم.
+                            try
+                            {
+                                game.AverageRating =
+                                    reader["AVERAGE_RATING"] == DBNull.Value
+                                        ? 0
+                                        : Convert.ToDecimal(reader["AVERAGE_RATING"]);
+
+                                game.RatingCount =
+                                    reader["RATING_COUNT"] == DBNull.Value
+                                        ? 0
+                                        : Convert.ToInt32(reader["RATING_COUNT"]);
+                            }
+                            catch (IndexOutOfRangeException)
+                            {
+                                // الاستعلام لا يحتوي على أعمدة التقييم.
+                            }
+
+                            games.Add(game);
+                        }
+                    }
+                }
+            }
+
+            return games;
+        }
+
+        public Task<List<Game>> GetAllGamesAsync()
+        {
+            const string query = @"
+        SELECT
+            G.GAME_ID,
+            G.GAME_NAME,
+            G.DESCRIPTION,
+            G.PRICE,
+            G.COVER_IMAGE,
+            G.ICON_IMAGE,
+            G.DEVELOPER,
+            G.PUBLISHER,
+            G.RELEASE_DATE,
+            G.GAME_STATUS,
+            NVL(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
+            NVL(R.RATING_COUNT, 0) AS RATING_COUNT
+        FROM GAMES G
+        LEFT JOIN
+        (
+            SELECT
+                GAME_ID,
+                ROUND(AVG(RATING), 2) AS AVERAGE_RATING,
+                COUNT(*) AS RATING_COUNT
+            FROM REVIEWS
+            GROUP BY GAME_ID
+        ) R ON G.GAME_ID = R.GAME_ID
+        WHERE G.GAME_STATUS = 'ACTIVE'
+        ORDER BY G.GAME_ID DESC";
+
+            return GetGamesAsync(query);
+        }
+
+        public Task<List<Game>> GetGamesByCategoryAsync(string categoryName)
+        {
+            const string query = @"
+        SELECT
+            G.GAME_ID,
+            G.GAME_NAME,
+            G.DESCRIPTION,
+            G.PRICE,
+            G.COVER_IMAGE,
+            G.ICON_IMAGE,
+            G.DEVELOPER,
+            G.PUBLISHER,
+            G.RELEASE_DATE,
+            G.GAME_STATUS,
+            NVL(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
+            NVL(R.RATING_COUNT, 0) AS RATING_COUNT
+        FROM GAMES G
+        LEFT JOIN
+        (
+            SELECT
+                GAME_ID,
+                ROUND(AVG(RATING), 2) AS AVERAGE_RATING,
+                COUNT(*) AS RATING_COUNT
+            FROM REVIEWS
+            GROUP BY GAME_ID
+        ) R ON G.GAME_ID = R.GAME_ID
+        WHERE G.GAME_STATUS = 'ACTIVE'
+          AND EXISTS
+          (
+              SELECT 1
+              FROM GAME_CATEGORIES GC
+              INNER JOIN CATEGORIES C
+                  ON GC.CATEGORY_ID = C.CATEGORY_ID
+              WHERE GC.GAME_ID = G.GAME_ID
+                AND C.CATEGORY_NAME = :p_category_name
+          )
+        ORDER BY G.GAME_ID DESC";
+
+            return GetGamesAsync(query, command =>
+            {
+                command.Parameters.Add(
+                    "p_category_name",
+                    OracleDbType.Varchar2).Value = categoryName;
+            });
+        }
+
+        public Task<List<Game>> GetFavoriteGamesAsync(int userId)
+        {
+            const string query = @"
+        SELECT
+            G.GAME_ID,
+            G.GAME_NAME,
+            G.DESCRIPTION,
+            G.PRICE,
+            G.COVER_IMAGE,
+            G.ICON_IMAGE,
+            G.DEVELOPER,
+            G.PUBLISHER,
+            G.RELEASE_DATE,
+            G.GAME_STATUS,
+            NVL(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
+            NVL(R.RATING_COUNT, 0) AS RATING_COUNT
+        FROM GAMES G
+        INNER JOIN FAVORITES F ON G.GAME_ID = F.GAME_ID
+        LEFT JOIN
+        (
+            SELECT
+                GAME_ID,
+                AVG(RATING) AS AVERAGE_RATING,
+                COUNT(*) AS RATING_COUNT
+            FROM REVIEWS
+            GROUP BY GAME_ID
+        ) R ON G.GAME_ID = R.GAME_ID
+        WHERE F.USER_ID = :p_user_id
+          AND G.GAME_STATUS = 'ACTIVE'
+        ORDER BY F.GAME_ID DESC";
+
+            return GetGamesAsync(query, command =>
+            {
+                command.Parameters.Add(
+                    "p_user_id",
+                    OracleDbType.Int32).Value = userId;
+            });
+        }
+
+        public Task<List<Game>> GetLibraryGamesAsync(int userId)
+        {
+            const string query = @"
+        SELECT
+            G.GAME_ID,
+            G.GAME_NAME,
+            G.DESCRIPTION,
+            G.PRICE,
+            G.COVER_IMAGE,
+            G.ICON_IMAGE,
+            G.DEVELOPER,
+            G.PUBLISHER,
+            G.RELEASE_DATE,
+            G.GAME_STATUS
+        FROM LIBRARY L
+        INNER JOIN GAMES G ON L.GAME_ID = G.GAME_ID
+        WHERE L.USER_ID = :p_user_id
+          AND L.OWNERSHIP_STATUS = 'ACTIVE'
+          AND G.GAME_STATUS = 'ACTIVE'
+        ORDER BY L.ACQUIRED_AT DESC";
+
+            return GetGamesAsync(query, command =>
+            {
+                command.Parameters.Add(
+                    "p_user_id",
+                    OracleDbType.Int32).Value = userId;
+            });
+        }
+
+        public async Task<List<string>> GetAllCategoriesAsync()
+        {
+            List<string> categories = new List<string>();
+
+            const string query = @"
+        SELECT CATEGORY_NAME
+        FROM CATEGORIES
+        ORDER BY CATEGORY_NAME";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                await connection.OpenAsync();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                using (OracleDataReader reader =
+                       await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        categories.Add(reader["CATEGORY_NAME"].ToString());
+                    }
+                }
+            }
+
+            return categories;
+        }
+
+        public async Task<List<string>> GetGameImagesAsync(int gameId)
+        {
+            List<string> images = new List<string>();
+
+            const string query = @"
+        SELECT IMAGE_PATH
+        FROM GAME_IMAGES
+        WHERE GAME_ID = :p_game_id
+        ORDER BY DISPLAY_ORDER";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                await connection.OpenAsync();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.Parameters.Add(
+                        "p_game_id",
+                        OracleDbType.Int32).Value = gameId;
+
+                    using (OracleDataReader reader =
+                           await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                            images.Add(reader["IMAGE_PATH"].ToString());
+                    }
+                }
+            }
+
+            return images;
+        }
+
+        public async Task<List<string>> GetGameCategoriesAsync(int gameId)
+        {
+            List<string> categories = new List<string>();
+
+            const string query = @"
+        SELECT C.CATEGORY_NAME
+        FROM CATEGORIES C
+        INNER JOIN GAME_CATEGORIES GC
+            ON C.CATEGORY_ID = GC.CATEGORY_ID
+        WHERE GC.GAME_ID = :p_game_id
+        ORDER BY C.CATEGORY_NAME";
+
+            using (OracleConnection connection = Database.GetConnection())
+            {
+                await connection.OpenAsync();
+
+                using (OracleCommand command = new OracleCommand(query, connection))
+                {
+                    command.Parameters.Add(
+                        "p_game_id",
+                        OracleDbType.Int32).Value = gameId;
+
+                    using (OracleDataReader reader =
+                           await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                            categories.Add(reader["CATEGORY_NAME"].ToString());
+                    }
+                }
+            }
+
+            return categories;
+        }
+
     }
 }

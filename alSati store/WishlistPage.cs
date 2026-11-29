@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
 
@@ -12,8 +13,15 @@ namespace alSati_store
         private readonly int currentUserId;
         private readonly GameRepository repository = new GameRepository();
 
+        private readonly Color cardColor = Color.FromArgb(27, 20, 36);
+        private readonly Color cardHoverColor = Color.FromArgb(38, 28, 52);
+        private readonly Color cardBorderColor = Color.FromArgb(52, 39, 68);
+        private readonly Color cardHoverBorderColor = Color.FromArgb(215, 72, 134);
+        private readonly Color accentColor = Color.FromArgb(215, 72, 134);
+
         private List<Game> favoriteGames = new List<Game>();
         private bool isUpdatingLayout;
+
         public event EventHandler LogoutRequested;
 
         public WishlistPage(int userId, string displayName)
@@ -53,6 +61,10 @@ namespace alSati_store
                     MessageBoxIcon.Error
                 );
             }
+        }
+        public void RefreshData()
+        {
+            LoadFavoriteGames();
         }
 
         private int GetGameCardWidth()
@@ -108,7 +120,6 @@ namespace alSati_store
                         Text = wishlistIsEmpty
                             ? "Your wishlist is empty."
                             : "No games found matching your search.",
-
                         ForeColor = Color.White,
                         Font = new Font("Segoe UI", 12, FontStyle.Bold),
                         AutoSize = true,
@@ -141,19 +152,24 @@ namespace alSati_store
             Panel card = new Panel
             {
                 Size = new Size(cardWidth, imageHeight + 155),
-                BackColor = Color.FromArgb(35, 28, 45),
+                BackColor = cardColor,
                 Margin = new Padding(8),
                 Cursor = Cursors.Hand
             };
+
+            EnableDoubleBuffer(card);
+            ApplyRoundedRegion(card, 14);
 
             PictureBox cover = new PictureBox
             {
                 Location = new Point(0, 0),
                 Size = new Size(cardWidth, imageHeight),
                 SizeMode = PictureBoxSizeMode.StretchImage,
-                BackColor = Color.FromArgb(25, 20, 32),
+                BackColor = Color.FromArgb(22, 16, 30),
                 Cursor = Cursors.Hand
             };
+
+            EnableDoubleBuffer(cover);
 
             string imagePath = game.CoverImage;
 
@@ -195,7 +211,8 @@ namespace alSati_store
                 Font = new Font("Segoe UI", 11, FontStyle.Bold),
                 AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                BackColor = Color.Transparent
             };
 
             string ratingText = game.RatingCount > 0
@@ -208,7 +225,8 @@ namespace alSati_store
                 Location = new Point(12, imageHeight + 49),
                 Size = new Size(cardWidth - 24, 28),
                 ForeColor = Color.FromArgb(245, 197, 66),
-                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                BackColor = Color.Transparent
             };
 
             Label price = new Label
@@ -216,11 +234,11 @@ namespace alSati_store
                 Text = game.Price == 0
                     ? "Free"
                     : "$" + game.Price.ToString("0.00"),
-
                 Location = new Point(12, imageHeight + 80),
                 Size = new Size(cardWidth - 24, 28),
                 ForeColor = Color.FromArgb(190, 150, 255),
-                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                BackColor = Color.Transparent
             };
 
             Button btnRemove = new Button
@@ -239,7 +257,191 @@ namespace alSati_store
             btnRemove.FlatAppearance.MouseOverBackColor =
                 Color.FromArgb(130, 80, 190);
 
-            EventHandler openDetails = (sender, e) =>
+            float hoverProgress = 0f;
+            bool isHovered = false;
+
+            System.Windows.Forms.Timer hoverTimer =
+                new System.Windows.Forms.Timer
+                {
+                    Interval = 16
+                };
+
+            hoverTimer.Tick += (sender, e) =>
+            {
+                float target = isHovered ? 1f : 0f;
+
+                if (Math.Abs(target - hoverProgress) < 0.08f)
+                {
+                    hoverProgress = target;
+                    hoverTimer.Stop();
+                }
+                else
+                {
+                    hoverProgress += (target - hoverProgress) * 0.28f;
+                }
+
+                card.BackColor = BlendColors(
+                    cardColor,
+                    cardHoverColor,
+                    hoverProgress
+                );
+
+                card.Invalidate();
+                cover.Invalidate();
+            };
+
+            card.Paint += (sender, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                if (hoverProgress > 0.01f)
+                {
+                    using (LinearGradientBrush sheen = new LinearGradientBrush(
+                        card.ClientRectangle,
+                        Color.FromArgb(
+                            (int)(hoverProgress * 36),
+                            accentColor),
+                        Color.FromArgb(
+                            (int)(hoverProgress * 12),
+                            accentColor),
+                        LinearGradientMode.Vertical))
+                    {
+                        e.Graphics.FillRectangle(
+                            sheen,
+                            card.ClientRectangle
+                        );
+                    }
+                }
+
+                Color borderColor = BlendColors(
+                    cardBorderColor,
+                    cardHoverBorderColor,
+                    hoverProgress
+                );
+
+                float borderWidth = 1.1f + hoverProgress * 0.9f;
+
+                using (Pen borderPen = new Pen(borderColor, borderWidth))
+                using (GraphicsPath borderPath = CreateRoundedPath(
+                    new RectangleF(
+                        borderWidth / 2,
+                        borderWidth / 2,
+                        card.Width - borderWidth,
+                        card.Height - borderWidth
+                    ),
+                    14))
+                {
+                    e.Graphics.DrawPath(borderPen, borderPath);
+                }
+            };
+
+            cover.Paint += (sender, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                int fadeHeight = 44;
+
+                Rectangle fadeRectangle = new Rectangle(
+                    0,
+                    cover.Height - fadeHeight,
+                    cover.Width,
+                    fadeHeight
+                );
+
+                using (LinearGradientBrush fadeBrush = new LinearGradientBrush(
+                    fadeRectangle,
+                    Color.FromArgb(0, card.BackColor),
+                    Color.FromArgb(225, card.BackColor),
+                    LinearGradientMode.Vertical))
+                {
+                    e.Graphics.FillRectangle(fadeBrush, fadeRectangle);
+                }
+
+                if (hoverProgress > 0.01f)
+                {
+                    using (SolidBrush tintBrush = new SolidBrush(
+                        Color.FromArgb(
+                            (int)(hoverProgress * 26),
+                            accentColor)))
+                    {
+                        e.Graphics.FillRectangle(
+                            tintBrush,
+                            cover.ClientRectangle
+                        );
+                    }
+                }
+                if (hoverProgress > 0.01f)
+                {
+                    using (Pen coverBorderPen = new Pen(
+                        Color.FromArgb(
+                            (int)(hoverProgress * 255),
+                            cardHoverBorderColor),
+                        1.1f + hoverProgress * 0.9f))
+                    {
+                        e.Graphics.DrawLine(
+                            coverBorderPen,
+                            1,
+                            1,
+                            cover.Width - 2,
+                            1
+                        );
+
+                        e.Graphics.DrawLine(
+                            coverBorderPen,
+                            1,
+                            1,
+                            1,
+                            cover.Height - 2
+                        );
+
+                        e.Graphics.DrawLine(
+                            coverBorderPen,
+                            cover.Width - 2,
+                            1,
+                            cover.Width - 2,
+                            cover.Height - 2
+                        );
+                    }
+                }
+            };
+
+            EventHandler startHover = (sender, e) =>
+            {
+                if (!isHovered)
+                {
+                    isHovered = true;
+                    hoverTimer.Start();
+                }
+            };
+
+            EventHandler stopHover = (sender, e) =>
+            {
+                Point cursorPosition = card.PointToClient(Cursor.Position);
+
+                if (!card.ClientRectangle.Contains(cursorPosition))
+                {
+                    isHovered = false;
+                    hoverTimer.Start();
+                }
+            };
+
+            Control[] hoverControls =
+            {
+                card,
+                cover,
+                title,
+                rating,
+                price,
+                btnRemove
+            };
+
+            foreach (Control control in hoverControls)
+            {
+                control.MouseEnter += startHover;
+                control.MouseLeave += stopHover;
+            }
+
+            card.Click += (sender, e) =>
             {
                 if (FindForm() is MainForm mainForm)
                 {
@@ -247,11 +449,37 @@ namespace alSati_store
                 }
             };
 
-            card.Click += openDetails;
-            cover.Click += openDetails;
-            title.Click += openDetails;
-            rating.Click += openDetails;
-            price.Click += openDetails;
+            cover.Click += (sender, e) =>
+            {
+                if (FindForm() is MainForm mainForm)
+                {
+                    mainForm.OpenGameDetails(game);
+                }
+            };
+
+            title.Click += (sender, e) =>
+            {
+                if (FindForm() is MainForm mainForm)
+                {
+                    mainForm.OpenGameDetails(game);
+                }
+            };
+
+            rating.Click += (sender, e) =>
+            {
+                if (FindForm() is MainForm mainForm)
+                {
+                    mainForm.OpenGameDetails(game);
+                }
+            };
+
+            price.Click += (sender, e) =>
+            {
+                if (FindForm() is MainForm mainForm)
+                {
+                    mainForm.OpenGameDetails(game);
+                }
+            };
 
             btnRemove.Click += (sender, e) =>
             {
@@ -291,7 +519,92 @@ namespace alSati_store
             card.Controls.Add(price);
             card.Controls.Add(btnRemove);
 
+            card.Disposed += (sender, e) =>
+            {
+                hoverTimer.Stop();
+                hoverTimer.Dispose();
+            };
+
             return card;
+        }
+
+        private void EnableDoubleBuffer(Control control)
+        {
+            typeof(Control)
+                .GetProperty(
+                    "DoubleBuffered",
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic)
+                ?.SetValue(control, true, null);
+        }
+
+        private GraphicsPath CreateRoundedPath(RectangleF rectangle, float radius)
+        {
+            float diameter = radius * 2;
+
+            GraphicsPath path = new GraphicsPath();
+
+            path.AddArc(
+                rectangle.X,
+                rectangle.Y,
+                diameter,
+                diameter,
+                180,
+                90
+            );
+
+            path.AddArc(
+                rectangle.Right - diameter,
+                rectangle.Y,
+                diameter,
+                diameter,
+                270,
+                90
+            );
+
+            path.AddArc(
+                rectangle.Right - diameter,
+                rectangle.Bottom - diameter,
+                diameter,
+                diameter,
+                0,
+                90
+            );
+
+            path.AddArc(
+                rectangle.X,
+                rectangle.Bottom - diameter,
+                diameter,
+                diameter,
+                90,
+                90
+            );
+
+            path.CloseFigure();
+
+            return path;
+        }
+
+        private void ApplyRoundedRegion(Control control, int radius)
+        {
+            using (GraphicsPath path = CreateRoundedPath(
+                new RectangleF(0, 0, control.Width, control.Height),
+                radius))
+            {
+                control.Region = new Region(path);
+            }
+        }
+
+        private Color BlendColors(Color first, Color second, float amount)
+        {
+            amount = Math.Clamp(amount, 0f, 1f);
+
+            return Color.FromArgb(
+                (int)(first.A + (second.A - first.A) * amount),
+                (int)(first.R + (second.R - first.R) * amount),
+                (int)(first.G + (second.G - first.G) * amount),
+                (int)(first.B + (second.B - first.B) * amount)
+            );
         }
 
         private void flpWishlistGames_SizeChanged(object sender, EventArgs e)
